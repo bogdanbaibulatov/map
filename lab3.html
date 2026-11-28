@@ -1,0 +1,449 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Карта пунктов ГГС со схемами ходов полигонометрии и триангуляции</title>
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=b8d2c976-b731-4efc-b953-4587cace7355&lang=ru_RU" type="text/javascript"></script>
+    <script type="text/javascript">
+        ymaps.ready(init);
+        var myMap;
+        var Punkt = [];
+
+        // ---------- НАСТРОЙКИ ----------
+        var ABRIS_DIR = "./Абрисы пунктов/";
+        var ABRIS_COUNT = 12;
+        var SOSTAVITEL = "Байбулатов Б.В.";
+        var ROADS_GEOJSON = "./roads.geojson";   // файл, экспортированный из QGIS
+        var ROADS_KML_URL = "";                  // если зальёте KML на хостинг — вставьте URL
+
+        // Формат: [grid_num, num, Name, lat, lon, tip, klass]
+        Punkt.push([9,1406,"Федотово_1",57.59777,43.46719,"сигн. 3 кл. 34.2 м Центр 2 оп (6735)",3]);
+        Punkt.push([9,1361,"Ремезиха",57.78448,43.34992,"сигн. 2 кл. 40.1 м Центр 2 оп (4269)",2]);
+        Punkt.push([9,1044,"Павлыгино",57.82426,43.23403,"сигн. 2 кл. 33.3 м Центр 1 оп (6819)",2]);
+        Punkt.push([9,1040,"Ефимово",57.53683,43.36412,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([9,1040,"Добрянки",57.50590,43.17971,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([9,1040,"Каменное_1",57.62020,43.10820,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([9,1040,"Каменка_2",57.68008,43.13024,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([9,1040,"Кадый",57.75383,43.20088,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([9,476,"Березовец",57.57881,43.14056,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([9,476,"Гвоздовица",57.65753,43.23298,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([9,476,"Ворозьма",57.82141,43.09282,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([9,1043,"Мартыново",57.58973,43.32074,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([9,1043,"Кресты_1",57.69626,43.37566,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([10,1406,"Уч.Шилекша",57.53953,43.89728,"сигн. 3 кл. 34.2 м Центр 2 оп (6735)",3]);
+        Punkt.push([10,1361,"Ситкина Кулига",57.54745,43.97940,"сигн. 2 кл. 40.1 м Центр 2 оп (4269)",2]);
+        Punkt.push([10,1361,"Побоишня",57.54890,43.73192,"сигн. 2 кл. 40.1 м Центр 2 оп (4269)",2]);
+        Punkt.push([10,1361,"Разбитый Камень",57.58534,43.82564,"сигн. 2 кл. 40.1 м Центр 2 оп (4269)",2]);
+        Punkt.push([10,2026,"Шилекша",57.59850,43.93418,"сигн. 2 кл. 39.8 м Центр 2 оп (7628)",2]);
+        Punkt.push([10,2026,"Шокшинское болото",57.63621,43.75135,"сигн. 2 кл. 39.8 м Центр 2 оп (7628)",2]);
+        Punkt.push([10,1040,"Ильинское болото",57.50114,43.72226,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([10,1040,"Духовое",57.78710,43.74128,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([10,1040,"Долгирево",57.81606,43.60632,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([10,476,"Бол.Юрово",57.52374,43.79691,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([10,476,"Верх.Митино",57.68711,43.82809,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([10,476,"Вонд",57.64673,43.98473,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([10,476,"Белый Лух",57.73464,43.81915,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([10,476,"Вондовский",57.71113,43.89381,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([10,1043,"Любимовка_1",57.56985,43.59053,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([10,1043,"Мал. Рымы",57.51119,43.95470,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([10,1043,"Красногорье",57.71370,43.67075,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([10,1043,"Николо-Макарово",57.64100,43.55023,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([10,1043,"Медяные",57.77697,43.89929,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([10,1043,"Ниж.Заречье",57.82449,43.73482,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([10,1043,"Лехтиновский",57.83261,43.93309,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1406,"Шашнаерш",57.73289,44.35282,"сигн. 3 кл. 34.2 м Центр 2 оп (6735)",3]);
+        Punkt.push([11,1361,"Раздолье",57.76053,44.49311,"сигн. 2 кл. 40.1 м Центр 2 оп (4269)",2]);
+        Punkt.push([11,1361,"Синица",57.88040,44.38464,"сигн. 2 кл. 40.1 м Центр 2 оп (4269)",2]);
+        Punkt.push([11,1044,"Павловка",57.62868,44.40224,"сигн. 2 кл. 33.3 м Центр 1 оп (6819)",2]);
+        Punkt.push([11,1044,"Октябрьский_2",57.62937,44.07766,"сигн. 2 кл. 33.3 м Центр 1 оп (6819)",2]);
+        Punkt.push([11,1044,"Паузер",57.94698,44.27089,"сигн. 2 кл. 33.3 м Центр 1 оп (6819)",2]);
+        Punkt.push([11,1380,"Стафиевский",57.54984,44.11822,"сигн. 2 кл. 29.7 м Центр 2 оп (2672)",2]);
+        Punkt.push([11,1380,"Торзать",57.63565,44.28783,"сигн. 2 кл. 29.7 м Центр 2 оп (2672)",2]);
+        Punkt.push([11,1380,"Томшинский кордон",57.82024,44.06099,"сигн. 2 кл. 29.7 м Центр 2 оп (2672)",2]);
+        Punkt.push([11,1380,"Сшивка",57.81577,44.26610,"сигн. 2 кл. 29.7 м Центр 2 оп (2672)",2]);
+        Punkt.push([11,1040,"Колобчиха",57.52555,44.37581,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([11,1040,"Карьково",57.86905,44.45486,"сигн. 2 кл. 14.0 м Центр 46",2]);
+        Punkt.push([11,476,"Болотника",57.57690,44.30142,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([11,476,"Верх.Нерег",57.69695,44.40569,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([11,476,"Брыгин кордон",57.96160,44.39987,"пир. 3 кл. 5.6 м Центр 1 оп",3]);
+        Punkt.push([11,1043,"Лесоучасток N11",57.57606,44.42870,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Кочевник",57.52648,44.21699,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Лесоучасток N21",57.52943,44.29173,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Молокша",57.51139,44.08373,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Лесоучасток N4",57.68996,44.29357,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Мал.Торзать",57.67386,44.19545,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Нерег",57.74728,44.25526,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Кучинка",57.74898,44.17056,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Ниж.Колодинка",57.70828,44.10126,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Кордон Рожновец",57.79974,44.14255,"2 кл. центр 2 (2207)",2]);
+        Punkt.push([11,1043,"Нестерово",57.82605,44.36759,"2 кл. центр 2 (2207)",2]);
+
+        // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+
+        function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+        function assignAbrises() {
+            for (var i = 0; i < Punkt.length; i++) {
+                var n = 1 + Math.floor(Math.random() * ABRIS_COUNT);
+                Punkt[i].abris = ABRIS_DIR + 'abris' + pad2(n) + '.jpg';
+            }
+        }
+
+        function razryadByKlass(klass) {
+            if (klass == 2) return "2";
+            if (klass == 3) return "3";
+            if (klass == 4) return "4";
+            return String(klass);
+        }
+
+        function getCoordByName(name) {
+            for (var i = 0; i < Punkt.length; i++) {
+                if (Punkt[i][2] === name) return [Punkt[i][3], Punkt[i][4]];
+            }
+            return null;
+        }
+
+        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+        function init() {
+            myMap = new ymaps.Map("map", {
+                center: [57.7, 43.8],
+                zoom: 8,
+                controls: ['zoomControl', 'rulerControl', 'searchControl']
+            });
+
+            assignAbrises();
+            LookPoint();
+
+            var bounds = myMap.geoObjects.getBounds();
+            if (bounds) {
+                myMap.setBounds(bounds, { checkZoomRange: true, zoomMargin: 30 });
+            }
+        }
+
+        // ---------- ОТРИСОВКА ТОЧЕК ----------
+        function LookPoint() {
+            for (var i = 0; i < Punkt.length; i++) {
+                var klass   = Punkt[i][6];
+                var preset  = 'islands#blueDotIcon';
+                if (klass === 3) preset = 'islands#redDotIcon';
+                else if (klass === 4) preset = 'islands#greenDotIcon';
+
+                var abris   = Punkt[i].abris;
+                var razryad = razryadByKlass(klass);
+
+                var bodyHtml =
+                    '<div style="font-family: Times New Roman, serif; font-size:13px; color:#000;">' +
+                        '<div style="text-align:center; font-weight:bold; margin-bottom:6px;">' +
+                            'Пункт полигонометрии ' + razryad + ' разряда № ' + Punkt[i][1] +
+                        '</div>' +
+                        '<table style="width:100%; border-collapse:collapse;"><tr>' +
+                            '<td style="width:55%; vertical-align:top; padding-right:8px;">' +
+                                '<div style="text-align:center; margin-bottom:4px;">Схема местоположения</div>' +
+                                '<a href="' + abris + '" target="_blank">' +
+                                    '<img src="' + abris + '" style="width:100%; max-width:280px; border:1px solid #000;" ' +
+                                    'onerror="this.parentNode.innerHTML=\'<div style=&quot;border:1px solid #000;padding:20px;text-align:center;&quot;>Изображение схемы</div>\'">' +
+                                '</a>' +
+                            '</td>' +
+                            '<td style="width:45%; vertical-align:top;">' +
+                                '<div>Описание пункта:</div>' +
+                                '<div>Пункт находится ' + Punkt[i][5] + '.</div>' +
+                                '<div style="margin-top:20px;">Тип: ' + Punkt[i][5] + '</div>' +
+                            '</td>' +
+                        '</tr></table><hr style="margin:8px 0;">' +
+                        '<div style="text-align:right; font-style:italic;">Составил: ' + SOSTAVITEL + '</div>' +
+                    '</div>';
+
+                var placemark = new ymaps.Placemark(
+                    [Punkt[i][3], Punkt[i][4]],
+                    {
+                        balloonContentHeader: 'Пункт №' + Punkt[i][1] + ' — ' + Punkt[i][2],
+                        balloonContentBody: bodyHtml,
+                        hintContent: '№' + Punkt[i][1] + ' ' + Punkt[i][2]
+                    },
+                    { preset: preset, balloonMaxWidth: 500 }
+                );
+                myMap.geoObjects.add(placemark);
+            }
+        }
+
+        // ---------- ПОЛИГОНОМЕТРИЯ ----------
+        function LookPolygon() {
+            var polyLines = [
+                { num: 1, klass: "II класс", points: ["Каменное_1", "Каменка_2", "Кадый", "Мартыново", "Кресты_1", "Ефимово"] },
+                { num: 2, klass: "II класс", points: ["Федотово_1", "Ремезиха", "Павлыгино", "Добрянки", "Березовец", "Гвоздовица"] },
+                { num: 3, klass: "III класс", points: ["Ворозьма", "Уч.Шилекша", "Ситкина Кулига", "Побоишня", "Разбитый Камень", "Шилекша"] },
+                { num: 4, klass: "II класс", points: ["Шокшинское болото", "Ильинское болото", "Духовое", "Долгирево", "Бол.Юрово", "Верх.Митино"] },
+                { num: 5, klass: "III класс", points: ["Вонд", "Белый Лух", "Вондовский", "Любимовка_1", "Мал. Рымы", "Красногорье"] }
+            ];
+
+            for (var i = 0; i < polyLines.length; i++) {
+                var coords = [];
+                var namesStr = polyLines[i].points.join(" — ");
+
+                for (var j = 0; j < polyLines[i].points.length; j++) {
+                    var pt = getCoordByName(polyLines[i].points[j]);
+                    if (pt) coords.push(pt);
+                }
+
+                var line = new ymaps.GeoObject({
+                    geometry: { type: "LineString", coordinates: coords },
+                    properties: {
+                        hintContent: 'Ход №' + polyLines[i].num + ' (' + polyLines[i].klass + '): ' + namesStr,
+                        balloonContent: '<b>Ход полигонометрии №' + polyLines[i].num + '</b><br>' +
+                                        'Класс сети: ' + polyLines[i].klass + '<br>' +
+                                        'Пункты: ' + namesStr
+                    }
+                }, {
+                    strokeWidth: 3,
+                    strokeColor: "#A7FC00",
+                    geodesic: false
+                });
+                myMap.geoObjects.add(line);
+            }
+        }
+
+        // ---------- ТРИАНГУЛЯЦИЯ ----------
+        function LookPolygonTriangles() {
+            var triangles = [
+                { num: 1, klass: "II класс", pts: ["Федотово_1", "Ремезиха", "Павлыгино"] },
+                { num: 2, klass: "II класс", pts: ["Ремезиха", "Павлыгино", "Ефимово"] },
+                { num: 3, klass: "III класс", pts: ["Павлыгино", "Ефимово", "Добрянки"] },
+                { num: 4, klass: "III класс", pts: ["Ефимово", "Добрянки", "Каменное_1"] },
+                { num: 5, klass: "II класс", pts: ["Добрянки", "Каменное_1", "Каменка_2"] },
+                { num: 6, klass: "II класс", pts: ["Каменное_1", "Каменка_2", "Кадый"] },
+                { num: 7, klass: "III класс", pts: ["Каменка_2", "Кадый", "Мартыново"] },
+                { num: 8, klass: "III класс", pts: ["Кадый", "Мартыново", "Кресты_1"] },
+                { num: 9, klass: "II класс", pts: ["Мартыново", "Кресты_1", "Березовец"] },
+                { num: 10, klass: "II класс", pts: ["Кресты_1", "Березовец", "Гвоздовица"] },
+                { num: 11, klass: "III класс", pts: ["Березовец", "Гвоздовица", "Ворозьма"] },
+                { num: 12, klass: "III класс", pts: ["Гвоздовица", "Ворозьма", "Уч.Шилекша"] }
+            ];
+
+            for (var i = 0; i < triangles.length; i++) {
+                var coords = [];
+                var namesStr = triangles[i].pts.join(", ");
+
+                for (var j = 0; j < triangles[i].pts.length; j++) {
+                    var pt = getCoordByName(triangles[i].pts[j]);
+                    if (pt) coords.push(pt);
+                }
+
+                if (coords.length === 3) coords.push(coords[0]);
+
+                var poly = new ymaps.GeoObject({
+                    geometry: { type: "Polygon", coordinates: [coords] },
+                    properties: {
+                        balloonContentHeader: '<b>Треугольник №' + triangles[i].num + '</b>',
+                        balloonContentBody: 'Класс сети: ' + triangles[i].klass + '<br>Пункты: ' + namesStr,
+                        hintContent: 'Треугольник №' + triangles[i].num + ' (' + triangles[i].klass + '): ' + namesStr
+                    }
+                }, {
+                    fillColor: '#ff4d00',
+                    fillOpacity: 0.4,
+                    strokeColor: '#ff4d00',
+                    strokeWidth: 1
+                });
+                myMap.geoObjects.add(poly);
+            }
+        }
+
+        // ============================================================
+        //  ЗАДАНИЕ 1. Поиск населённого пункта по названию
+        // ============================================================
+        function searchByName() {
+            var input = document.getElementById('searchInput');
+            var q = (input.value || '').trim().toLowerCase();
+            if (!q) { alert('Введите название пункта'); return; }
+
+            // первый найденный
+            for (var i = 0; i < Punkt.length; i++) {
+                if (Punkt[i][2].toLowerCase().indexOf(q) !== -1) {
+                    var lat = Punkt[i][3], lon = Punkt[i][4];
+                    myMap.setCenter([lat, lon], 13, { duration: 400 });
+                    // открыть балун нужного пункта
+                    var objs = myMap.geoObjects.getIterator();
+                    var found = null;
+                    while (objs.hasNext()) {
+                        var o = objs.getNext();
+                        if (o.geometry && o.geometry.getType && o.geometry.getType() === 'Point') {
+                            var c = o.geometry.getCoordinates();
+                            if (Math.abs(c[0] - lat) < 1e-9 && Math.abs(c[1] - lon) < 1e-9) {
+                                found = o; break;
+                            }
+                        }
+                    }
+                    if (found) found.balloon.open();
+                    // подсветить строку результата
+                    document.getElementById('searchResult').innerHTML =
+                        'Найден: <b>' + Punkt[i][2] + '</b> (№' + Punkt[i][1] + ') — ' +
+                        lat.toFixed(5) + ', ' + lon.toFixed(5);
+                    return;
+                }
+            }
+            document.getElementById('searchResult').innerHTML =
+                '<span style="color:#b00;">Пункт с названием «' + input.value + '» не найден</span>';
+        }
+
+        // ============================================================
+        //  ЗАДАНИЕ 2. Загрузка дорог из OSM (GeoJSON, экспорт из QGIS)
+        // ============================================================
+        var roadsLayer = null;
+
+        function loadRoadsGeoJSON() {
+            if (roadsLayer) { myMap.geoObjects.remove(roadsLayer); roadsLayer = null; }
+
+            fetch(ROADS_GEOJSON)
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(function (json) {
+                    roadsLayer = new ymaps.GeoObjectCollection(null, {
+                        strokeColor: '#0066cc',
+                        strokeWidth: 3,
+                        strokeOpacity: 0.85
+                    });
+
+                    var count = 0;
+                    function addFeature(f) {
+                        if (!f || !f.geometry) return;
+                        var g = f.geometry;
+                        if (g.type === 'LineString') {
+                            roadsLayer.add(new ymaps.Polyline(
+                                flip(g.coordinates),
+                                { hintContent: (f.properties && f.properties.name) || 'Дорога' },
+                                { strokeColor: '#0066cc', strokeWidth: 3 }
+                            ));
+                            count++;
+                        } else if (g.type === 'MultiLineString') {
+                            for (var k = 0; k < g.coordinates.length; k++) {
+                                roadsLayer.add(new ymaps.Polyline(
+                                    flip(g.coordinates[k]),
+                                    { hintContent: (f.properties && f.properties.name) || 'Дорога' },
+                                    { strokeColor: '#0066cc', strokeWidth: 3 }
+                                ));
+                            }
+                            count++;
+                        }
+                    }
+
+                    if (json.type === 'FeatureCollection') {
+                        for (var i = 0; i < json.features.length; i++) addFeature(json.features[i]);
+                    } else if (json.type === 'Feature') {
+                        addFeature(json);
+                    } else {
+                        addFeature({ geometry: json, properties: {} });
+                    }
+
+                    myMap.geoObjects.add(roadsLayer);
+                    document.getElementById('roadsResult').innerHTML =
+                        'Загружено дорог: <b>' + count + '</b>';
+                })
+                .catch(function (e) {
+                    document.getElementById('roadsResult').innerHTML =
+                        '<span style="color:#b00;">Ошибка загрузки GeoJSON: ' + e.message +
+                        '</span> (проверьте, что файл <code>roads.geojson</code> лежит рядом с lab2.html)';
+                });
+        }
+
+        // GeoJSON: [lon, lat] → Яндекс: [lat, lon]
+        function flip(coords) {
+            var out = [];
+            for (var i = 0; i < coords.length; i++) {
+                if (typeof coords[i][0] === 'number') {
+                    out.push([coords[i][1], coords[i][0]]);
+                } else {
+                    out.push(flip(coords[i]));
+                }
+            }
+            return out;
+        }
+
+        // ============================================================
+        //  ЗАДАНИЕ 3. Загрузка KML-файла на карту
+        // ============================================================
+        var kmlLayer = null;
+
+        // 3a. Выбор файла через input (без хостинга)
+        function loadKmlFromFile(input) {
+            var file = input.files && input.files[0];
+            if (!file) return;
+            document.getElementById('kmlResult').innerHTML = 'Загрузка ' + file.name + '...';
+
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                ymaps.geoXml.load(e.target.result)
+                    .then(function (res) {
+                        if (kmlLayer) myMap.geoObjects.remove(kmlLayer);
+                        kmlLayer = res.geoObjects;
+                        myMap.geoObjects.add(kmlLayer);
+                        document.getElementById('kmlResult').innerHTML =
+                            'KML загружен: <b>' + file.name + '</b>';
+                    })
+                    .catch(function (err) {
+                        document.getElementById('kmlResult').innerHTML =
+                            '<span style="color:#b00;">Ошибка разбора KML: ' + err + '</span>';
+                    });
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // 3b. Загрузка KML по URL (если залили на хостинг)
+        function loadKmlFromUrl() {
+            if (!ROADS_KML_URL) {
+                alert('Укажите URL KML в переменной ROADS_KML_URL в начале скрипта.');
+                return;
+            }
+            document.getElementById('kmlResult').innerHTML = 'Загрузка ' + ROADS_KML_URL + '...';
+            ymaps.geoXml.load(ROADS_KML_URL)
+                .then(function (res) {
+                    if (kmlLayer) myMap.geoObjects.remove(kmlLayer);
+                    kmlLayer = res.geoObjects;
+                    myMap.geoObjects.add(kmlLayer);
+                    document.getElementById('kmlResult').innerHTML =
+                        'KML загружен по URL: <b>' + ROADS_KML_URL + '</b>';
+                })
+                .catch(function (err) {
+                    document.getElementById('kmlResult').innerHTML =
+                        '<span style="color:#b00;">Ошибка загрузки KML: ' + err + '</span>';
+                });
+        }
+    </script>
+</head>
+<body>
+    <h2>Карта пунктов ГГС со схемами ходов полигонометрии и триангуляции</h2>
+
+    <!-- Задание 1. Поиск -->
+    <div style="margin-bottom:8px; padding:6px; border:1px solid #ccc; background:#f8f8f8;">
+        <b>Поиск населённого пункта:</b>
+        <input type="text" id="searchInput" placeholder="например, Кадый"
+               onkeydown="if(event.key==='Enter') searchByName();" style="width:220px;">
+        <button onclick="searchByName();">Найти</button>
+        <div id="searchResult" style="margin-top:4px;"></div>
+    </div>
+
+    <!-- Задание 2 и 3 -->
+    <div style="margin-bottom:8px; padding:6px; border:1px solid #ccc; background:#f8f8f8;">
+        <b>Дороги из OSM (GeoJSON, экспорт из QGIS):</b>
+        <button onclick="loadRoadsGeoJSON();">Загрузить roads.geojson</button>
+        <div id="roadsResult" style="margin-top:4px;"></div>
+
+        <hr style="margin:6px 0;">
+
+        <b>KML-файл (экспорт из QGIS):</b>
+        <input type="file" id="kmlFile" accept=".kml,application/vnd.google-earth.kml+xml"
+               onchange="loadKmlFromFile(this);">
+        <button onclick="loadKmlFromUrl();">Загрузить KML по URL</button>
+        <div id="kmlResult" style="margin-top:4px;"></div>
+    </div>
+
+    <div id="map" style="width: 1000px; height: 600px; border: 1px solid #000;"></div>
+
+    <br>
+    <button onClick="LookPoint();">Показать пункты ГГС</button>
+    <button onClick="LookPolygon();">Показать полигонометрическую сеть</button>
+    <button onClick="LookPolygonTriangles();">Показать сеть триангуляции</button>
+
+    <p><i>Составил: Байбулатов Б.В.</i></p>
+</body>
+</html>
